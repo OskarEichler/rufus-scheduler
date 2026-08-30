@@ -213,10 +213,26 @@ class Rufus::Scheduler::Job
 
     return true unless @scheduler.respond_to?(meth)
 
-    arity = @scheduler.method(meth).arity
-    args = [ self, time ][0, (arity < 0 ? 2 : arity)]
+    args = callable_arguments(@scheduler.method(meth), time)
 
     @scheduler.send(meth, *args)
+  end
+
+  def callable_arguments(callable, time)
+
+    arity = callable.arity
+    count =
+      if arity >= 0
+        arity
+      elsif callable.respond_to?(:parameters)
+        ps = callable.parameters
+        ps.any? { |type, _| type == :rest } ? 2 :
+          ps.count { |type, _| type == :req || type == :opt }
+      else
+        2
+      end
+
+    [ self, time ].first(count)
   end
 
   def compute_timeout
@@ -235,7 +251,7 @@ class Rufus::Scheduler::Job
 
   def do_call(time, do_rescue)
 
-    args = [ self, time ][0, @callable.arity]
+    args = callable_arguments(@callable, time)
 
     @scheduler.around_trigger(self) do
       @callable.call(*args)
@@ -385,4 +401,3 @@ class Rufus::Scheduler::Job
     dp
   end
 end
-
