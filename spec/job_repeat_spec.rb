@@ -397,6 +397,25 @@ describe Rufus::Scheduler::RepeatJob do
 
       expect(job.last_at.strftime('%c')).to eq('Thu Dec 12 12:00:30 2030')
     end
+
+    it 'preserves both bounds when an update is rejected' do
+
+      job = @scheduler.schedule_every(
+        '5m', :first_in => '1m', :last_in => '2m') do; end
+
+      first_at = job.first_at
+      last_at = job.last_at
+
+      expect {
+        job.first_at = Time.now - 60
+      }.to raise_error(ArgumentError)
+      expect {
+        job.last_at = Time.now - 60
+      }.to raise_error(ArgumentError)
+
+      expect(job.first_at).to eq(first_at)
+      expect(job.last_at).to eq(last_at)
+    end
   end
 
   describe '#count' do

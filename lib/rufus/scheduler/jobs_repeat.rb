@@ -43,21 +43,21 @@ class Rufus::Scheduler::RepeatJob < Rufus::Scheduler::Job
     first = n0 if FIRSTS.include?(first)
     fdur = Rufus::Scheduler.parse_duration(first, no_error: true)
 
-    @first_at = (fdur && (EoTime.now + fdur)) || EoTime.make(first)
-    @first_at = n1 if @first_at >= n0 && @first_at < n1
-    @first_at = n0 if @first_at < n0 && @first_at_no_error
+    first_at = (fdur && (EoTime.now + fdur)) || EoTime.make(first)
+    first_at = n1 if first_at >= n0 && first_at < n1
+    first_at = n0 if first_at < n0 && @first_at_no_error
 
     fail ArgumentError.new(
       "cannot set first[_at|_in] in the past: " +
-      "#{first.inspect} -> #{@first_at.inspect}"
-    ) if @first_at < n0
+      "#{first.inspect} -> #{first_at.inspect}"
+    ) if first_at < n0
 
-    @first_at
+    @first_at = first_at
   end
 
   def last_at=(last)
 
-    @last_at =
+    last_at =
       if last
         ldur = Rufus::Scheduler.parse_duration(last, no_error: true)
         (ldur && (EoTime.now + ldur)) || EoTime.make(last)
@@ -67,10 +67,10 @@ class Rufus::Scheduler::RepeatJob < Rufus::Scheduler::Job
 
     fail ArgumentError.new(
       "cannot set last[_at|_in] in the past: " +
-      "#{last.inspect} -> #{@last_at.inspect}"
-    ) if last && @last_at < EoTime.now
+      "#{last.inspect} -> #{last_at.inspect}"
+    ) if last && last_at < EoTime.now
 
-    @last_at
+    @last_at = last_at
   end
 
   def trigger(time)
