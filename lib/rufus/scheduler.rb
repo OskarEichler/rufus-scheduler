@@ -531,6 +531,9 @@ class Rufus::Scheduler
     end
 
     @work_queue.clear
+    unless opts[:wait] || opts[:join] || opts[:kill]
+      work_threads(:vacant).size.times { @work_queue << :shutdown }
+    end
 
     unlock
 
@@ -740,4 +743,3 @@ class Rufus::Scheduler
   def monow; self.class.monow; end
   def ltstamp; self.class.ltstamp; end
 end
-
