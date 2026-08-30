@@ -112,6 +112,17 @@ describe Rufus::Scheduler do
       expect(t.class).to eq(EtOrbi::EoTime)
     end
 
+    it 'passes the job and trigger time to a variadic block' do
+
+      args = nil
+      job = @scheduler.schedule_in('0s') { |*a| args = a }
+
+      wait_until { args }
+
+      expect(args[0]).to eq(job)
+      expect(args[1]).to be_a(EtOrbi::EoTime)
+    end
+
     class MyHandler
       attr_reader :counter
       def initialize
@@ -1227,6 +1238,22 @@ describe Rufus::Scheduler do
       expect($tt.class).to eq(EtOrbi::EoTime)
       expect($tt).to be > start
       expect($tt).to be < Time.now
+    end
+
+    it 'passes both arguments to optional callback parameters' do
+
+      $args = nil
+
+      def @scheduler.on_pre_trigger(job=nil, trigger_time=nil)
+        $args = [ job, trigger_time ]
+      end
+
+      job = @scheduler.schedule_in '0s' do; end
+
+      wait_until { $args }
+
+      expect($args[0]).to eq(job)
+      expect($args[1]).to be_a(EtOrbi::EoTime)
     end
 
     context 'when it returns false' do
