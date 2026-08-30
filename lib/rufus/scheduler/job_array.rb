@@ -9,11 +9,15 @@ class Rufus::Scheduler::JobArray
 
     @mutex = Mutex.new
     @array = []
+    @closed = false
   end
 
   def push(job)
 
-    @mutex.synchronize { @array << job unless @array.index(job) }
+    @mutex.synchronize do
+      return false if @closed
+      @array << job unless @array.index(job)
+    end
 
     self
   end
@@ -56,7 +60,9 @@ class Rufus::Scheduler::JobArray
 
   def unschedule_all
 
-    @array.each(&:unschedule)
+    @mutex.synchronize do
+      @closed = true
+      @array.each(&:unschedule)
+    end
   end
 end
-

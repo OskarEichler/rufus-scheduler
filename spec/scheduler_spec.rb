@@ -175,6 +175,35 @@ describe Rufus::Scheduler do
         @scheduler.in('0s') { puts 'hhhhhhhhhhhello!!' }
       }.to raise_error(Rufus::Scheduler::NotRunningError)
     end
+
+    it 'rejects registration when shutdown wins the scheduling race' do
+
+      jobs = @scheduler.instance_variable_get(:@jobs)
+      entered = Queue.new
+      resume = Queue.new
+
+      jobs.define_singleton_method(:push) do |job|
+        entered << true
+        resume.pop
+        super(job)
+      end
+
+      scheduling =
+        Thread.new do
+          begin
+            @scheduler.schedule_in('1d') {}
+          rescue => error
+            error
+          end
+        end
+
+      entered.pop
+      @scheduler.shutdown
+      resume << true
+
+      expect(scheduling.value).to be_a(Rufus::Scheduler::NotRunningError)
+      expect(@scheduler.jobs).to eq([])
+    end
   end
 
   describe '#in / #at' do
@@ -1375,4 +1404,3 @@ describe Rufus::Scheduler do
     end
   end
 end
-
