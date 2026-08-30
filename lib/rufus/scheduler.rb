@@ -732,7 +732,9 @@ class Rufus::Scheduler
 
     job.check_frequency
 
-    @jobs.push(job)
+    fail NotRunningError.new(
+      'cannot schedule, scheduler is down or shutting down'
+    ) unless @jobs.push(job)
 
     return_job_instance ? job : job.job_id
   end
@@ -740,4 +742,3 @@ class Rufus::Scheduler
   def monow; self.class.monow; end
   def ltstamp; self.class.ltstamp; end
 end
-
