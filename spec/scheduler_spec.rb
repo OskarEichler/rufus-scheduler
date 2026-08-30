@@ -787,6 +787,21 @@ describe Rufus::Scheduler do
       expect(t).to eq(nil)
     end
 
+    it 'retires vacant work threads' do
+
+      job = @scheduler.schedule_in('0s') {}
+
+      wait_until { job.last_time }
+      wait_until { @scheduler.work_threads(:vacant).size > 0 }
+
+      @scheduler.shutdown
+
+      wait_until { @scheduler.threads.empty? }
+
+      expect(@scheduler.work_threads).to eq([])
+      expect(@scheduler.work_queue.size).to eq(0)
+    end
+
     it 'has a #stop alias' do
 
       @scheduler.stop
