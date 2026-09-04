@@ -1320,6 +1320,8 @@ This feature only works on OSes that support the flock (man 2 flock) call.
 
 Starting the scheduler with ```lockfile: '.rufus-scheduler.lock'``` will make the scheduler attempt to create and lock the file ```.rufus-scheduler.lock``` in the current working directory. If that fails, the scheduler will not start.
 
+Place the lockfile in a directory that untrusted users cannot modify. The final lockfile path must not be a symbolic link.
+
 The idea is to guarantee only one scheduler (in a group of schedulers sharing the same lockfile) is running.
 
 This is useful in environments where the Ruby process holding the scheduler gets started multiple times.

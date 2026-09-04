@@ -38,7 +38,10 @@ class Rufus::Scheduler::FileLock
 
     FileUtils.mkdir_p(::File.dirname(@path))
 
-    file = File.new(@path, File::RDWR | File::CREAT)
+    fail NotImplementedError.new('FileLock requires File::NOFOLLOW') \
+      unless File.const_defined?(:NOFOLLOW)
+
+    file = File.new(@path, File::RDWR | File::CREAT | File::NOFOLLOW)
     locked = file.flock(File::LOCK_NB | File::LOCK_EX)
 
     return false unless locked
